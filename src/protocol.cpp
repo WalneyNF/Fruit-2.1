@@ -27,7 +27,7 @@
 
 // constants
 
-#define VERSION "2.1"
+#define VERSION "1.0.0"
 
 static const double NormalRatio = 1.0;
 static const double PonderRatio = 1.25;
@@ -207,8 +207,8 @@ static void loop_step() {
       ASSERT(!Searching);
       ASSERT(!Delay);
 
-      send("id name Fruit " VERSION);
-      send("id author Fabien Letouzey");
+      send("id name WMK Engine " VERSION);
+      send("id author Fabien Letouzey / Walney Moreira Klein");
 
       option_list();
 
