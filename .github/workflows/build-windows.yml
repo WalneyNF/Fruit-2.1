@@ -1,4 +1,4 @@
-name: Compilar Fruit 2.1 para Windows
+name: Compilar WMK Engine para Windows
 
 on:
   workflow_dispatch:
@@ -35,11 +35,11 @@ jobs:
           g++ --version
           make --version
 
-      - name: Compilar Fruit 2.1
+      - name: Compilar WMK Engine
         shell: msys2 {0}
         run: |
           make -C src clean
-          make -C src -j2 EXE=fruit-wmk.exe LDFLAGS='-static -s -lm'
+          make -C src -j2 EXE=wmk-engine.exe LDFLAGS='-static -s -lm'
 
       - name: Preparar Python para teste UCI
         uses: actions/setup-python@v5
@@ -49,23 +49,26 @@ jobs:
       - name: Testar comunicação UCI
         shell: pwsh
         run: |
-          python testes/testar_uci.py src/fruit-wmk.exe
+          python testes/testar_uci.py src/wmk-engine.exe
 
       - name: Organizar pacote
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item src/fruit-wmk.exe dist/
+          Copy-Item src/wmk-engine.exe dist/
           Copy-Item book_small.bin dist/
           Copy-Item copying.txt dist/
           Copy-Item src dist/src -Recurse
-          Remove-Item dist/src/*.o,dist/src/.depend,dist/src/fruit-wmk.exe -ErrorAction SilentlyContinue
+          Remove-Item dist/src/*.o,dist/src/.depend,dist/src/wmk-engine.exe -ErrorAction SilentlyContinue
           Copy-Item readme.txt dist/README-ORIGINAL.txt
+          Copy-Item README.md dist/
+          Copy-Item manuais dist/manuais -Recurse
           @"
-          WMK Fruit 2.1 - compilação experimental
+          WMK Engine 1.0.0 - derivada da Fruit 2.1
+          Extensoes WMK: Walney Moreira Klein
           Engine original: Fruit 2.1
           Autor original: Fabien Letouzey
-          Executável: fruit-wmk.exe
+          Executável: wmk-engine.exe
           Livro padrão: book_small.bin
           Licença: consulte copying.txt (GPL)
           Portabilidade UCRT64: entrada UCI e relógio do Windows atualizados.
@@ -75,7 +78,7 @@ jobs:
       - name: Disponibilizar executáveis para download
         uses: actions/upload-artifact@v4
         with:
-          name: WMK-Fruit-2.1-Windows-x64
+          name: WMK-Engine-1.0.0-Windows-x64
           path: dist/
           if-no-files-found: error
           retention-days: 30
