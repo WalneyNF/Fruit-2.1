@@ -56,6 +56,33 @@ static option_t Option[] = {
    { NULL, false, NULL, NULL, NULL, NULL, },
 };
 
+// WMK: nomes publicos em portugues, chaves internas originais preservadas.
+// ASCII evita problemas de codificacao em GUIs UCI antigas.
+struct alias_t { const char * key; const char * label; };
+static const alias_t Aliases[] = {
+   { "NullMove Pruning", "Poda Lance Nulo" },
+   { "NullMove Reduction", "Reducao Lance Nulo" },
+   { "Verification Search", "Busca de Verificacao" },
+   { "Verification Reduction", "Reducao de Verificacao" },
+   { "History Pruning", "Poda por Historico" },
+   { "History Threshold", "Limite do Historico" },
+   { "Futility Pruning", "Poda por Futilidade" },
+   { "Futility Margin", "Margem de Futilidade" },
+   { "Delta Pruning", "Poda Delta" },
+   { "Delta Margin", "Margem Delta" },
+   { "Quiescence Check Plies", "Xeques na Busca Quiescente" },
+   { "Piece Activity", "Atividade das Pecas" },
+   { "King Safety", "Seguranca do Rei" },
+   { "Pawn Structure", "Estrutura de Peoes" },
+   { "Passed Pawns", "Peoes Passados" },
+   { NULL, NULL }
+};
+static const char * option_label(const char * key) {
+   for (const alias_t * a = Aliases; a->key; ++a)
+      if (my_string_equal(a->key,key)) return a->label;
+   return key;
+}
+
 // prototypes
 
 static option_t * option_find (const char var[]);
@@ -82,9 +109,9 @@ void option_list() {
    for (opt = &Option[0]; opt->var != NULL; opt++) {
       if (opt->declare) {
          if (opt->extra != NULL && *opt->extra != '\0') {
-            send("option name %s type %s default %s %s",opt->var,opt->type,opt->val,opt->extra);
+            send("option name %s type %s default %s %s",option_label(opt->var),opt->type,opt->val,opt->extra);
          } else {
-            send("option name %s type %s default %s",opt->var,opt->type,opt->val);
+            send("option name %s type %s default %s",option_label(opt->var),opt->type,opt->val);
          }
       }
    }
@@ -172,7 +199,7 @@ static option_t * option_find(const char var[]) {
    ASSERT(var!=NULL);
 
    for (opt = &Option[0]; opt->var != NULL; opt++) {
-      if (my_string_equal(opt->var,var)) return opt;
+      if (my_string_equal(opt->var,var) || my_string_equal(option_label(opt->var),var)) return opt;
    }
 
    return NULL;
