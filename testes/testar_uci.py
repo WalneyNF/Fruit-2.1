@@ -32,7 +32,9 @@ def main():
                 print(line,flush=True)
                 if re.match(pattern,line): return line
         try:
-            send("uci"); expect(r"^uciok$")
+            send("uci"); expect(r"^id name WMK Engine 1\.0\.0$"); expect(r"^id author Fabien Letouzey / Walney Moreira Klein$"); expect(r"^option name Atividade das Pecas "); expect(r"^uciok$")
+            send("setoption name Atividade das Pecas value 120")
+            send("setoption name Piece Activity value 100")
             send("setoption name OwnBook value false")
             send("isready"); expect(r"^readyok$")
             send("position startpos")
