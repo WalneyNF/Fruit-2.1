@@ -1,0 +1,78 @@
+name: Compilar Fruit 2.1 para Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+      - "wmk/**"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Compilação Windows 64 bits (UCRT64)
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Baixar fontes do repositório
+        uses: actions/checkout@v4
+
+      - name: Preparar compilador C++ no ambiente da nuvem
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            make
+
+      - name: Mostrar versão do compilador
+        shell: msys2 {0}
+        run: |
+          g++ --version
+          make --version
+
+      - name: Compilar Fruit 2.1
+        shell: msys2 {0}
+        run: |
+          make -C src clean
+          make -C src -j2 EXE=fruit-wmk.exe
+
+      - name: Preparar Python para teste UCI
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Testar comunicação UCI
+        shell: pwsh
+        run: |
+          python testes/testar_uci.py src/fruit-wmk.exe
+
+      - name: Organizar pacote
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item src/fruit-wmk.exe dist/
+          Copy-Item book_small.bin dist/
+          Copy-Item copying.txt dist/
+          Copy-Item readme.txt dist/README-ORIGINAL.txt
+          @"
+          WMK Fruit 2.1 - compilação experimental
+          Engine original: Fruit 2.1
+          Autor original: Fabien Letouzey
+          Executável: fruit-wmk.exe
+          Livro padrão: book_small.bin
+          Licença: consulte copying.txt (GPL)
+          Esta compilação não altera os algoritmos originais.
+          "@ | Set-Content dist/LEIA-ME.txt -Encoding UTF8
+
+      - name: Disponibilizar executáveis para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: WMK-Fruit-2.1-Windows-x64
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
