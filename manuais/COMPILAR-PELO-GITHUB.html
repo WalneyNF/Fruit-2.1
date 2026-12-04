@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compilar Fruit 2.1 pelo GitHub Actions</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f6f8;--card:#fff;--ink:#17202a;--muted:#536273;--accent:#176b55;--line:#d9e0e7}
+@media(prefers-color-scheme:dark){:root{--bg:#101820;--card:#18232d;--ink:#eaf0f5;--muted:#b4c0ca;--line:#34424f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,Segoe UI,sans-serif}
+main{max-width:920px;margin:auto;padding:28px 18px 64px}header,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0}
+h1{line-height:1.2}h2{margin-top:30px}p,li{color:var(--muted)}a{color:var(--accent)}code,pre{font-family:Consolas,monospace}pre{overflow:auto;background:#101820;color:#e8f2f8;padding:16px;border-radius:10px}
+.step{display:flex;gap:14px;align-items:flex-start}.num{background:var(--accent);color:white;border-radius:50%;min-width:32px;height:32px;display:grid;place-items:center;font-weight:700}
+.tag{display:inline-block;padding:4px 10px;border-radius:20px;background:#d9eee6;color:#14543f;font-weight:700;font-size:13px}
+</style>
+</head>
+<body><main>
+<header>
+<span class="tag">GUIA PARA INICIANTES</span>
+<h1>Compilar a Fruit 2.1 pelo GitHub Actions</h1>
+<p>Este procedimento usa os computadores do GitHub para compilar a engine. Você não precisa instalar C++, G++, Make ou MSYS2 no seu Windows.</p>
+<p><strong>Repositório:</strong> <a href="https://github.com/WalneyNF/Fruit-2.1">WalneyNF/Fruit-2.1</a></p>
+</header>
+<section class="panel">
+<h2>1. O que foi preparado</h2>
+<ul><li>Workflow Windows 64 bits com MSYS2 UCRT64 instalado temporariamente na nuvem.</li><li>Compilação dos fontes C++ existentes em <code>src/</code>.</li><li>Teste automático básico do protocolo UCI.</li><li>Pacote de saída com executável, livro de abertura e licença.</li></ul>
+<p>A compilação não modifica a lógica de jogo da Fruit. O objetivo inicial é obter uma build reproduzível e identificar incompatibilidades do código antigo.</p>
+</section>
+<section class="panel">
+<h2>2. Como iniciar a compilação</h2>
+<div class="step"><span class="num">1</span><div><strong>Abra a aba Actions</strong><p><a href="https://github.com/WalneyNF/Fruit-2.1/actions">Abrir execuções do GitHub Actions</a>.</p></div></div>
+<div class="step"><span class="num">2</span><div><strong>Selecione “Compilar Fruit 2.1 para Windows”</strong><p>Na lista lateral de workflows, clique nesse nome.</p></div></div>
+<div class="step"><span class="num">3</span><div><strong>Execute manualmente</strong><p>Clique em <em>Run workflow</em>, escolha a branch <code>wmk/github-actions-build</code> e confirme em <em>Run workflow</em>.</p></div></div>
+<div class="step"><span class="num">4</span><div><strong>Acompanhe o resultado</strong><p>Abra a execução mais recente. O indicador verde significa que compilação e teste UCI passaram. O vermelho significa que precisamos examinar o log e corrigir o erro.</p></div></div>
+<div class="step"><span class="num">5</span><div><strong>Baixe o pacote</strong><p>Quando a execução terminar com sucesso, vá até a seção <em>Artifacts</em> no final da página e baixe <code>WMK-Fruit-2.1-Windows-x64</code>.</p></div></div>
+</section>
+<section class="panel">
+<h2>3. Como testar no Windows</h2>
+<ol><li>Extraia o ZIP em uma pasta, por exemplo <code>D:\Ferramentas\Fruit-2.1\</code>.</li><li>Mantenha <code>fruit-wmk.exe</code> e <code>book_small.bin</code> juntos.</li><li>Cadastre <code>fruit-wmk.exe</code> como engine UCI na EVA ou no Arena.</li><li>Configure o diretório de trabalho para a pasta onde está <code>book_small.bin</code>, se quiser usar o livro padrão.</li></ol>
+<p>O teste automático verifica as respostas <code>uciok</code>, <code>readyok</code> e <code>bestmove</code>. Isso confirma uma comunicação UCI básica, mas não substitui testes de força, regras especiais, partidas longas ou comparação de desempenho.</p>
+</section>
+<section class="panel">
+<h2>4. Se a compilação falhar</h2>
+<p>Abra a execução vermelha, clique no job <em>Compilação Windows 64 bits (UCRT64)</em> e copie o primeiro erro de compilação (normalmente uma linha contendo <code>error:</code>) e as linhas imediatamente anteriores. Não tente corrigir arquivos aleatoriamente.</p>
+</section>
+<section class="panel">
+<h2>5. Entendendo as pastas da Fruit</h2>
+<ul><li><code>src/</code>: implementação C++ original da engine.</li><li><code>eval.cpp</code>: avaliação das posições.</li><li><code>search.cpp</code> e <code>search_full.cpp</code>: busca de lances.</li><li><code>move_gen.cpp</code>: geração de movimentos.</li><li><code>option.cpp</code>: opções UCI configuráveis.</li><li><code>book.cpp</code>: leitura do livro de aberturas.</li></ul>
+<p>O curso de C++ será desenvolvido em etapas, sempre relacionando os conceitos com esses arquivos. Você não precisa conhecer C++ para executar a compilação na nuvem.</p>
+</section>
+<section class="panel">
+<h2>6. Licença e créditos</h2>
+<p>A Fruit 2.1 é uma obra de Fabien Letouzey. Consulte o arquivo <code>copying.txt</code> distribuído no repositório para os termos completos da GPL. Este fork mantém a atribuição original. As automações de compilação e materiais WMK são contribuições separadas e não alteram a autoria do código original.</p>
+</section>
+<footer><p>WMK Fruit Lab — material de apoio em português. Compilação experimental; nenhum resultado é declarado antes da execução bem-sucedida do workflow.</p></footer>
+</main></body></html>
