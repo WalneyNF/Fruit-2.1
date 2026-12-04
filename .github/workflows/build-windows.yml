@@ -39,7 +39,7 @@ jobs:
         shell: msys2 {0}
         run: |
           make -C src clean
-          make -C src -j2 EXE=fruit-wmk.exe
+          make -C src -j2 EXE=fruit-wmk.exe LDFLAGS='-static -s -lm'
 
       - name: Preparar Python para teste UCI
         uses: actions/setup-python@v5
@@ -58,6 +58,8 @@ jobs:
           Copy-Item src/fruit-wmk.exe dist/
           Copy-Item book_small.bin dist/
           Copy-Item copying.txt dist/
+          Copy-Item src dist/src -Recurse
+          Remove-Item dist/src/*.o,dist/src/.depend,dist/src/fruit-wmk.exe -ErrorAction SilentlyContinue
           Copy-Item readme.txt dist/README-ORIGINAL.txt
           @"
           WMK Fruit 2.1 - compilação experimental
@@ -66,7 +68,8 @@ jobs:
           Executável: fruit-wmk.exe
           Livro padrão: book_small.bin
           Licença: consulte copying.txt (GPL)
-          Esta compilação não altera os algoritmos originais.
+          Portabilidade UCRT64: entrada UCI e relógio do Windows atualizados.
+          Fontes correspondentes incluídos em src/.
           "@ | Set-Content dist/LEIA-ME.txt -Encoding UTF8
 
       - name: Disponibilizar executáveis para download
