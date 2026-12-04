@@ -46,11 +46,8 @@ bool input_available() {
 
    // val = 0; // needed to make the compiler happy?
 
-   // have a look at the "local" buffer first, *this time before init (no idea if it helps)*
-
-   if (UseDebug && !init) printf("info string init=%d stdin->_cnt=%d\n",int(init),stdin->_cnt);
-
-   if (stdin->_cnt > 0) return true; // HACK: assumes FILE internals
+   // stdin is unbuffered by util_init(); use the Windows handle directly.
+   // Do not access private FILE fields (unavailable in UCRT).
 
    // input init (only done once)
 
@@ -76,7 +73,6 @@ bool input_available() {
 
       if (!is_pipe) {
          SetConsoleMode(stdin_h,val&~(ENABLE_MOUSE_INPUT|ENABLE_WINDOW_INPUT));
-         FlushConsoleInputBuffer(stdin_h); // no idea if we can lose data doing this
       }
    }
 
@@ -135,7 +131,7 @@ double now_real() {
 
 #if defined(_WIN32) || defined(_WIN64)
 
-   return double(GetTickCount()) / 1000.0;
+   return double(GetTickCount64()) / 1000.0;
 
 #else // assume POSIX
 
