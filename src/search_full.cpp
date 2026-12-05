@@ -23,6 +23,7 @@
 #include "trans.h"
 #include "util.h"
 #include "value.h"
+#include "protocol.h"
 #include <cstring>
 
 // constants and variables
