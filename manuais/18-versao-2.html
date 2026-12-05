@@ -1,0 +1,13 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>WMK 2.0</title><link rel="stylesheet" href="estilo.css"><h1>WMK Engine 2.0 — manual</h1><p>Extensões: Walney Moreira Klein. Fruit 2.1: Fabien Letouzey. GPL: copying.txt.</p><h2>Instalação e teste</h2><pre>INSTALAR-API.bat
+INICIAR-API.bat
+python testes/testar_uci.py wmk-engine.exe</pre><p>Abra http://127.0.0.1:8788/studio e copie o token do terminal. Consulte as opções antes de importar perfis. A API é local, não exponha publicamente.</p><h2>MultiPV</h2><pre>uci
+setoption name OwnBook value false
+setoption name MultiPV value 3
+isready
+position startpos
+go depth 3</pre><p>Busca cada candidato com janela completa. Mais custosa que PV única. Resultados parciais podem ser interrompidos; use profundidade pequena para testes. Não implica ganho de Elo.</p><h2>Livros</h2><pre>python ferramentas/book_validator.py book_small.bin
+setoption name GuideBookFile value guia.bin
+setoption name BookFile value book_small.bin
+setoption name OwnBook value true</pre><p>Guia → principal → busca. MultiPV desativa livro. Validador verifica estrutura, não legalidade de todas as posições. Use apenas livros autorizados e ordenados. Reinicie a engine para alterar pesos de avaliação.</p><h2>SDK</h2><pre>import {WMKEngine} from "/wmk-sdk.js";
+const e=new WMKEngine({token:"TOKEN LOCAL"});
+console.log(await e.analyze({multipv:3,level:{mode:"time_per_move",time_ms:500}}));</pre><p>SDK REST de mesma origem, não WASM. Cancelar espera HTTP não garante interrupção do processo remoto. API limita buscas a até 60 segundos, modos sem tempo explícito a 5 segundos. Não implemente exposição pública sem autenticação, cotas, isolamento, validação de caminhos e limites de recursos.</p><h2>Próximas etapas</h2><p>WASM, NNUE, Texel, novos algoritmos de busca, calibração Elo e torneios estatísticos ainda não implementados. Testes automatizados no GitHub Actions. Nenhum ganho de Elo é garantido.</p><p><a href="index.html">Índice</a></p></html>

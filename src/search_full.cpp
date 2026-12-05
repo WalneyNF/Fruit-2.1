@@ -23,6 +23,7 @@
 #include "trans.h"
 #include "util.h"
 #include "value.h"
+#include <cstring>
 
 // constants and variables
 
@@ -216,7 +217,7 @@ int search_full_root(list_t * list, board_t * board, int depth, int search_type)
    ASSERT(board_is_legal(board));
    ASSERT(depth>=1);
 
-   value = full_root(list,board,-ValueInf,+ValueInf,depth,0,search_type);
+   value = full_root(list,board,-ValueInf,+ValueInf,depth,0,option_get_int("MultiPV") > 1 ? SearchShort : search_type);
 
    ASSERT(value_is_ok(value));
    ASSERT(LIST_VALUE(list,0)==value);
@@ -234,6 +235,9 @@ static int full_root(list_t * list, board_t * board, int alpha, int beta, int de
    int new_depth;
    undo_t undo[1];
    mv_t new_pv[HeightMax];
+   mv_t root_pvs[ListSize][HeightMax];
+   int root_moves[ListSize];
+   const int multi = option_get_int("MultiPV");
 
    ASSERT(list_is_ok(list));
    ASSERT(board_is_ok(board));
@@ -290,6 +294,7 @@ static int full_root(list_t * list, board_t * board, int alpha, int beta, int de
       }
 
       move_undo(board,move,undo);
+      if (multi > 1) { root_moves[i] = move; pv_cat(root_pvs[i],new_pv,move); }
 
       if (value <= alpha) { // upper bound
          list->value[i] = old_alpha;
@@ -331,6 +336,19 @@ static int full_root(list_t * list, board_t * board, int alpha, int beta, int de
 
    ASSERT(SearchBest->move==LIST_MOVE(list,0));
    ASSERT(SearchBest->value==best_value);
+
+   if (multi > 1) {
+      search_update_current();
+      for (int rank=0; rank<LIST_SIZE(list) && rank<multi && rank<10; ++rank) {
+         for (int j=0; j<LIST_SIZE(list); ++j) if (root_moves[j]==LIST_MOVE(list,rank)) {
+            char line[512]; pv_to_string(root_pvs[j],line,sizeof(line));
+            int score=LIST_VALUE(list,rank), mate=value_to_mate(score);
+            if (mate) send("info depth %d multipv %d score mate %d nodes " S64_FORMAT " pv %s",depth,rank+1,mate,SearchCurrent->node_nb,line);
+            else send("info depth %d multipv %d score cp %d nodes " S64_FORMAT " pv %s",depth,rank+1,score,SearchCurrent->node_nb,line);
+            break;
+         }
+      }
+   }
 
    if (UseTrans && best_value > old_alpha && best_value < beta) {
       pv_fill(SearchBest->pv,board);

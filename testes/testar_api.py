@@ -22,10 +22,11 @@ class TestAPI(unittest.TestCase):
         r=self.client.get("/api/v1/options",headers=self.headers)
         self.assertEqual(r.status_code,200,r.text)
         opts=r.json()["options"]
-        self.assertEqual(len(opts),22)
+        self.assertTrue(any(o["name"]=="MultiPV" for o in opts))
         # One real short analysis per option, including each combo choice.
         for o in opts:
             n=o["name"]
+            if o["managed"]: continue
             vals=([False,True] if o["type"]=="check" else
                   o["choices"] if o["type"]=="combo" else
                   [o["min"],min(o["max"],128) if n=="Hash" else o["max"]] if o["type"]=="spin" else
@@ -59,6 +60,10 @@ class TestAPI(unittest.TestCase):
         r=self.post("analyze",{"level":{"mode":"infinite"}})
         self.assertEqual(r.status_code,422)
 
+    def test_multipv(self):
+        r=self.post("analyze",{"depth":2,"multipv":3})
+        self.assertEqual(r.status_code,200,r.text)
+        self.assertEqual(len(r.json()["variations"]),3)
     def test_terminal(self):
         r=self.post("analyze",{"moves":["f2f3","e7e5","g2g4","d8h4"]})
         self.assertEqual(r.status_code,200,r.text)

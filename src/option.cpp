@@ -32,6 +32,8 @@ static option_t Option[] = {
 
    { "OwnBook",  true, "true",           "check",  "", NULL },
    { "BookFile", true, "book_small.bin", "string", "", NULL },
+   { "GuideBookFile", true, "", "string", "", NULL },
+   { "MultiPV", true, "1", "spin", "min 1 max 10", NULL },
 
    { "NullMove Pruning",       true, "Fail High", "combo", "var Always var Fail High var Never", NULL },
    { "NullMove Reduction",     true, "3",         "spin",  "min 1 max 3", NULL },

@@ -27,7 +27,7 @@
 
 // constants
 
-#define VERSION "1.1.0"
+#define VERSION "2.0.0"
 
 static const double NormalRatio = 1.0;
 static const double PonderRatio = 1.25;
@@ -87,9 +87,7 @@ static void init() {
 
       Init = true;
 
-      if (option_get_bool("OwnBook")) {
-         book_open(option_get_string("BookFile"));
-      }
+      // Books are opened on demand at the root, allowing changes between games.
 
       trans_alloc(Trans);
 
@@ -391,7 +389,7 @@ static void parse_go(char string[]) {
 
       // dynamic allocation
 
-      time_max = time * 0.95 - 1.0;
+      time_max = time - (time < 2.0 ? time * 0.05 : 0.10);
       if (time_max < 0.0) time_max = 0.0;
 
       SearchInput->time_is_limited = true;
@@ -609,7 +607,7 @@ void send(const char format[], ...) {
    ASSERT(format!=NULL);
 
    va_start(arg_list,format);
-   vsprintf(string,format,arg_list);
+   vsnprintf(string,sizeof(string),format,arg_list);
    va_end(arg_list);
 
    fprintf(stdout,"%s\n",string);

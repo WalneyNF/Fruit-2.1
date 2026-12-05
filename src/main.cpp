@@ -32,7 +32,7 @@ int main(int argc, char * argv[]) {
    util_init();
    my_random_init(); // for opening book
 
-   printf("WMK Engine 1.0.0 UCI - Fruit 2.1 by Fabien Letouzey; WMK extensions by Walney Moreira Klein\n");
+   printf("WMK Engine 2.0.0 UCI - Fruit 2.1 by Fabien Letouzey; WMK extensions by Walney Moreira Klein\n");
 
    // early initialisation (the rest is done after UCI options are parsed in protocol.cpp)
 

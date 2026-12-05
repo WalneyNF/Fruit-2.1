@@ -142,9 +142,20 @@ void search() {
 
    // opening book
 
-   if (option_get_bool("OwnBook") && !SearchInput->infinite) {
+   if (option_get_bool("OwnBook") && !SearchInput->infinite && option_get_int("MultiPV") <= 1) {
 
-      move = book_move(SearchInput->board);
+      // Guide repertoire takes precedence; missing/invalid books fall through.
+      move = MoveNone;
+      if (*option_get_string("GuideBookFile")) {
+         book_open(option_get_string("GuideBookFile"));
+         move = book_move(SearchInput->board);
+         book_close();
+      }
+      if (move == MoveNone) {
+         book_open(option_get_string("BookFile"));
+         move = book_move(SearchInput->board);
+         book_close();
+      }
 
       if (move != MoveNone) {
 
@@ -297,7 +308,7 @@ void search_update_best() {
 
    search_update_current();
 
-   if (DispBest) {
+   if (DispBest && option_get_int("MultiPV") <= 1) {
 
       move = SearchBest->move;
       value = SearchBest->value;

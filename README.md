@@ -1,3 +1,9 @@
+# WMK Engine 2.0.0 — candidata a release
+
+Engine UCI derivada da Fruit 2.1 (Fabien Letouzey), extensões de Walney Moreira Klein. GPL conforme copying.txt.
+
+Novidades: MultiPV nativo experimental, livro guia + principal, relógio curto corrigido, API com bestmove UCI, SDK JS e Studio. Consulte [manual 2.0](manuais/18-versao-2.html). Não há alegação de ganho de Elo sem torneios. NNUE, WASM e novas podas permanecem no roadmap.
+
 <p align="center">
   <img src="wmk_engine_logo_capa.png" alt="WMK Engine — Engine de xadrez para estudar, evoluir e criar" width="100%">
 </p>

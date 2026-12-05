@@ -16,7 +16,7 @@ if not EXE.is_file() and not os.getenv("WMK_ENGINE"):
     EXE = ROOT / "src" / "wmk-engine.exe"
 TOKEN = os.getenv("WMK_TOKEN") or secrets.token_urlsafe(24)
 LOCK = threading.BoundedSemaphore(1)
-app = FastAPI(title="WMK Engine API", version="1.2.0", description="Ponte local HTTP/JSON para WMK Engine UCI.")
+app = FastAPI(title="WMK Engine API", version="2.0.0", description="Ponte local HTTP/JSON para WMK Engine UCI.")
 START = chess.STARTING_FEN
 
 class Position(BaseModel):
@@ -41,7 +41,8 @@ class Analysis(Position):
     depth: int = Field(default=8, ge=1, le=64)
     time_ms: int | None = Field(default=5000, ge=50, le=3600000)
     level: Level | None = None
-    options: dict[str, StrictInt | StrictBool | StrictStr] = Field(default_factory=dict, max_length=24)
+    options: dict[str, StrictInt | StrictBool | StrictStr] = Field(default_factory=dict, max_length=40)
+    multipv: int = Field(default=1, ge=1, le=10)
 
 def auth(request: Request):
     if not secrets.compare_digest(request.headers.get("authorization", "").encode(), ("Bearer " + TOKEN).encode()):
@@ -98,7 +99,7 @@ def configure(eng, settings):
         if o.type == "string":
             if not isinstance(v,str) or any(c in v for c in "\r\n\0"):
                 raise HTTPException(422, "Texto invalido.")
-            if n == "BookFile":
+            if n in ("BookFile", "GuideBookFile") and not (n == "GuideBookFile" and v == ""):
                 # Deliberately restrict web requests to existing local .bin books beside engine.
                 if Path(v).name != v or "/" in v or "\\" in v or not v.lower().endswith(".bin") or not (EXE.parent / v).is_file():
                     raise HTTPException(422, "BookFile deve ser um .bin existente na pasta da engine.")
@@ -120,13 +121,21 @@ def home():
 def levels_page():
     return FileResponse(ROOT / "api" / "web" / "levels.html")
 
+@app.get("/studio")
+def studio():
+    return FileResponse(ROOT / "api/web/studio.html")
+
+@app.get("/wmk-sdk.js")
+def sdk():
+    return FileResponse(ROOT / "api/web/wmk-sdk.js", media_type="text/javascript")
+
 @app.get("/logo.png")
 def logo():
     return FileResponse(ROOT / "wmk_engine_logo.png")
 
 @app.get("/api/v1/health")
 def health():
-    return {"api":"1.1.0","engine_exists":EXE.is_file(),"local":True}
+    return {"api":"2.0.0","engine_exists":EXE.is_file(),"local":True}
 
 @app.get("/api/v1/options", dependencies=[Depends(auth)])
 def options():
@@ -163,8 +172,22 @@ def analyze(p: Analysis):
             limit = chess.engine.Limit(white_clock=lv.white_time_ms/1000, black_clock=lv.black_time_ms/1000, white_inc=lv.white_increment_ms/1000, black_inc=lv.black_increment_ms/1000, remaining_moves=lv.moves_to_go)
         else:
             raise HTTPException(422, "Modo inválido. Busca infinita exige sessão UCI persistente e comando stop.")
+        # Bound every HTTP request, including depth/nodes modes.
+        limit.time = min(limit.time if limit.time is not None else 5.0, 60.0)
         t = time.monotonic()
-        info = eng.analyse(b, limit)
+        if p.multipv > 1:
+            if "MultiPV" not in eng.options: raise HTTPException(422, "Engine sem MultiPV")
+            with eng.analysis(b, limit, multipv=p.multipv) as running:
+                result = running.wait()
+                lines = running.multipv
+            info = lines[0] if lines else {}
+        else:
+            with eng.analysis(b, limit) as running:
+                result = running.wait()
+                info = running.info
+            lines = [info]
+        best = result.move
+        if best is None or best not in b.legal_moves: raise HTTPException(502, "Engine sem bestmove legal")
         elapsed = round((time.monotonic()-t)*1000)
         pv = info.get("pv",[])
         score = info.get("score")
@@ -173,8 +196,8 @@ def analyze(p: Analysis):
         nodes = info.get("nodes")
         return {"schema":"wmk.analysis.v1","engine":eng.id,"fen":b.fen(),"level":lv.model_dump() if lv else {"mode":"legacy_depth_and_time","depth":p.depth,"time_ms":p.time_ms},
             "options":opts,"ponder_applied":False,"depth":info.get("depth"),"seldepth":info.get("seldepth"),
-            "bestmove":pv[0].uci() if pv else None,"bestmove_san":b.san(pv[0]) if pv else None,
-            "bestmove_source":"principal_variation","pv":[m.uci() for m in pv],"pv_san":b.variation_san(pv),
+            "bestmove":best.uci(),"bestmove_san":b.san(best),
+            "bestmove_source":"uci_bestmove","variations":[{"pv":[m.uci() for m in x.get("pv",[])],"depth":x.get("depth"),"score":str(x.get("score",""))} for x in lines],"pv":[m.uci() for m in pv],"pv_san":b.variation_san(pv),
             "score":{"white_cp":white.score() if white else None,"white_mate":white.mate() if white else None,
                      "stm_cp":stm.score() if stm else None,"stm_mate":stm.mate() if stm else None,
                      "lowerbound":info.get("lowerbound",False),"upperbound":info.get("upperbound",False)},
@@ -187,8 +210,7 @@ def analyze(p: Analysis):
 def test_options(p: Analysis):
     # Validates all supplied values and performs a short real search with them.
     p.depth = min(p.depth,3)
-    p.level.mode = "depth"
-    p.level.depth = p.depth
+    p.level = Level(mode="depth", depth=p.depth)
     p.time_ms = 1000
     result = analyze(p)
     return {"test":"configuration_and_search","result":result,

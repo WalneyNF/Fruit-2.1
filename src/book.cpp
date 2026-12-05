@@ -52,6 +52,7 @@ void book_open(const char file_name[]) {
 
    ASSERT(file_name!=NULL);
 
+   book_close();
    BookFile = fopen(file_name,"rb");
 
    if (BookFile != NULL) {
@@ -60,8 +61,9 @@ void book_open(const char file_name[]) {
          my_fatal("book_open(): fseek(): %s\n",strerror(errno));
       }
 
-      BookSize = ftell(BookFile) / 16;
-      if (BookSize == -1) my_fatal("book_open(): ftell(): %s\n",strerror(errno));
+      long bytes = ftell(BookFile);
+      if (bytes < 0 || bytes % 16 != 0 || bytes / 16 > 100000000) { book_close(); return; }
+      BookSize = int(bytes / 16);
    }
 }
 
@@ -72,6 +74,8 @@ void book_close() {
    if (BookFile != NULL && fclose(BookFile) == EOF) {
       my_fatal("book_close(): fclose(): %s\n",strerror(errno));
    }
+   BookFile = NULL;
+   BookSize = 0;
 }
 
 // book_move()
@@ -106,7 +110,7 @@ int book_move(board_t * board) {
 
          // pick this move?
 
-         ASSERT(score>0);
+         if (score <= 0 || best_score > 2147483647 - score) continue;
 
          best_score += score;
          if (my_random(best_score) < score) best_move = move;
