@@ -185,6 +185,8 @@ def analyze(p: Analysis):
 def test_options(p: Analysis):
     # Validates all supplied values and performs a short real search with them.
     p.depth = min(p.depth,3)
+    p.level.mode = "depth"
+    p.level.depth = p.depth
     p.time_ms = 1000
     result = analyze(p)
     return {"test":"configuration_and_search","result":result,
