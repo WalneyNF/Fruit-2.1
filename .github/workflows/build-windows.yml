@@ -53,6 +53,13 @@ jobs:
         run: |
           python testes/testar_uci.py src/wmk-engine.exe
 
+      - name: Instalar dependências da API e testar integração real
+        shell: pwsh
+        run: |
+          python -m pip install -r api/requirements.txt httpx
+          Copy-Item book_small.bin src/
+          python testes/testar_api.py
+
       - name: Organizar pacote
         shell: pwsh
         run: |
@@ -66,6 +73,12 @@ jobs:
           Copy-Item README.md dist/
           Copy-Item wmk_engine_logo.png,wmk_engine_logo_capa.png dist/
           Copy-Item manuais dist/manuais -Recurse
+          Copy-Item api dist/api -Recurse
+          Copy-Item INSTALAR-API.bat,INICIAR-API.bat dist/
+          Copy-Item testes dist/testes -Recurse
+          Copy-Item .github dist/.github -Recurse
+          Remove-Item dist/src/book_small.bin -ErrorAction SilentlyContinue
+          Get-ChildItem dist -Directory -Recurse -Filter __pycache__ | Remove-Item -Recurse -Force
           @"
           WMK Engine 1.0.0 - derivada da Fruit 2.1
           Extensoes WMK: Walney Moreira Klein

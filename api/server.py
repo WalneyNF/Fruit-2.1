@@ -8,7 +8,7 @@ import chess
 import chess.engine
 from fastapi import FastAPI, HTTPException, Request, Depends
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, StrictInt, StrictBool, StrictStr
 
 ROOT = Path(__file__).resolve().parent.parent
 EXE = Path(os.getenv("WMK_ENGINE", str(ROOT / "wmk-engine.exe"))).resolve()
@@ -27,10 +27,10 @@ class Position(BaseModel):
 class Analysis(Position):
     depth: int = Field(default=8, ge=1, le=16)
     time_ms: int | None = Field(default=None, ge=100, le=15000)
-    options: dict[str, int | bool | str] = Field(default_factory=dict, max_length=20)
+    options: dict[str, StrictInt | StrictBool | StrictStr] = Field(default_factory=dict, max_length=20)
 
 def auth(request: Request):
-    if request.headers.get("authorization") != "Bearer " + TOKEN:
+    if not secrets.compare_digest(request.headers.get("authorization", "").encode(), ("Bearer " + TOKEN).encode()):
         raise HTTPException(401, "Token invalido ou ausente.")
 
 def board_of(p):
