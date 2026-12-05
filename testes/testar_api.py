@@ -49,6 +49,16 @@ class TestAPI(unittest.TestCase):
         b=chess.Board(d["fen"])
         self.assertIn(chess.Move.from_uci(d["bestmove"]),b.legal_moves)
         self.assertIsNotNone(d["score"]["white_cp"])
+    def test_arena_levels(self):
+        cases = [{"mode":"depth","depth":3},{"mode":"time_per_move","time_ms":500},{"mode":"nodes","nodes":1000},{"mode":"mate","mate":1},{"mode":"blitz","white_time_ms":5000,"black_time_ms":5000,"white_increment_ms":100,"black_increment_ms":100,"moves_to_go":20}]
+        for level in cases:
+            with self.subTest(level=level):
+                r=self.post("analyze",{"level":level,"options":{"OwnBook":False}})
+                self.assertEqual(r.status_code,200,r.text)
+                self.assertTrue(r.json().get("bestmove") or r.json().get("game_over"))
+        r=self.post("analyze",{"level":{"mode":"infinite"}})
+        self.assertEqual(r.status_code,422)
+
     def test_terminal(self):
         r=self.post("analyze",{"moves":["f2f3","e7e5","g2g4","d8h4"]})
         self.assertEqual(r.status_code,200,r.text)
