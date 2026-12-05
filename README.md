@@ -28,6 +28,10 @@ Acesse [GitHub Actions](https://github.com/WalneyNF/WMK-Engine/actions). A vers�
 - [Logo oficial](wmk_engine_logo.png)
 - [Capa para redes sociais](wmk_engine_logo_capa.png)
 
+## Academia e manuais HTML
+
+Acesse o [índice dos manuais](manuais/index.html) após clonar ou baixar o projeto e abrir o arquivo no navegador. O GitHub exibe os fontes HTML; para a versão visual, abra localmente.
+
 ## Próximas etapas
 Documentação HTML em português, testes de regressão, personalidades JSON, avaliação explicável e integração com a EVA.
 
