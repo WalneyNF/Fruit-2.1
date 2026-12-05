@@ -1,3 +1,10 @@
+<p align="center">
+  <img src="wmk_engine_logo_capa.png" alt="WMK Engine — Engine de xadrez para estudar, evoluir e criar" width="100%">
+</p>
+<p align="center">
+  <img src="wmk_engine_logo.png" alt="Logo oficial WMK Engine" width="220">
+</p>
+
 # WMK Engine ♞
 
 **Engine de xadrez para estudar, evoluir e criar.**
@@ -15,6 +22,11 @@ Acesse [GitHub Actions](https://github.com/WalneyNF/WMK-Engine/actions). A vers�
 - Extensões WMK e projeto educacional: Walney Moreira Klein.
 - Licença GPL versão 2 ou posterior: [aviso original](readme.txt), [texto da GPL](copying.txt).
 - É permitido estudar, modificar, vender e redistribuir o programa, desde que sejam respeitadas as condições da GPL, inclusive a disponibilização dos fontes correspondentes ao distribuir binários. Não substitua a licença original por MIT ou licença proprietária.
+
+## Identidade visual
+
+- [Logo oficial](wmk_engine_logo.png)
+- [Capa para redes sociais](wmk_engine_logo_capa.png)
 
 ## Próximas etapas
 Documentação HTML em português, testes de regressão, personalidades JSON, avaliação explicável e integração com a EVA.
