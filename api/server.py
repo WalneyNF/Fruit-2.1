@@ -16,7 +16,7 @@ if not EXE.is_file() and not os.getenv("WMK_ENGINE"):
     EXE = ROOT / "src" / "wmk-engine.exe"
 TOKEN = os.getenv("WMK_TOKEN") or secrets.token_urlsafe(24)
 LOCK = threading.BoundedSemaphore(1)
-app = FastAPI(title="WMK Engine API", version="1.1.0", description="Ponte local HTTP/JSON para WMK Engine UCI.")
+app = FastAPI(title="WMK Engine API", version="1.2.0", description="Ponte local HTTP/JSON para WMK Engine UCI.")
 START = chess.STARTING_FEN
 
 class Position(BaseModel):
@@ -24,10 +24,24 @@ class Position(BaseModel):
     fen: str = Field(default=START, max_length=120)
     moves: list[str] = Field(default_factory=list, max_length=400)
 
+class Level(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    mode: str = Field(default="time_per_move")
+    depth: int = Field(default=8, ge=1, le=64)
+    time_ms: int = Field(default=5000, ge=50, le=3600000)
+    nodes: int = Field(default=100000, ge=1, le=1000000000)
+    mate: int = Field(default=3, ge=1, le=32)
+    white_time_ms: int = Field(default=180000, ge=1, le=86400000)
+    black_time_ms: int = Field(default=180000, ge=1, le=86400000)
+    white_increment_ms: int = Field(default=0, ge=0, le=3600000)
+    black_increment_ms: int = Field(default=0, ge=0, le=3600000)
+    moves_to_go: int = Field(default=40, ge=1, le=1000)
+
 class Analysis(Position):
-    depth: int = Field(default=8, ge=1, le=16)
-    time_ms: int | None = Field(default=None, ge=100, le=300000)
-    options: dict[str, StrictInt | StrictBool | StrictStr] = Field(default_factory=dict, max_length=22)
+    depth: int = Field(default=8, ge=1, le=64)
+    time_ms: int | None = Field(default=5000, ge=50, le=3600000)
+    level: Level = Field(default_factory=Level)
+    options: dict[str, StrictInt | StrictBool | StrictStr] = Field(default_factory=dict, max_length=24)
 
 def auth(request: Request):
     if not secrets.compare_digest(request.headers.get("authorization", "").encode(), ("Bearer " + TOKEN).encode()):
@@ -102,6 +116,10 @@ def configure(eng, settings):
 def home():
     return FileResponse(ROOT / "api" / "web" / "index.html")
 
+@app.get("/levels")
+def levels_page():
+    return FileResponse(ROOT / "api" / "web" / "levels.html")
+
 @app.get("/logo.png")
 def logo():
     return FileResponse(ROOT / "wmk_engine_logo.png")
@@ -130,7 +148,19 @@ def analyze(p: Analysis):
         return {"fen":b.fen(),"game_over":True,"bestmove":None,"result":b.result()}
     with engine_of() as eng:
         opts = configure(eng,p.options)
-        limit = chess.engine.Limit(depth=p.depth, time=(p.time_ms or 5000)/1000)
+        lv = p.level
+        if lv.mode == "depth":
+            limit = chess.engine.Limit(depth=lv.depth)
+        elif lv.mode == "time_per_move":
+            limit = chess.engine.Limit(time=lv.time_ms/1000)
+        elif lv.mode == "nodes":
+            limit = chess.engine.Limit(nodes=lv.nodes)
+        elif lv.mode == "mate":
+            limit = chess.engine.Limit(mate=lv.mate)
+        elif lv.mode == "blitz":
+            limit = chess.engine.Limit(white_clock=lv.white_time_ms/1000, black_clock=lv.black_time_ms/1000, white_inc=lv.white_increment_ms/1000, black_inc=lv.black_increment_ms/1000, remaining_moves=lv.moves_to_go)
+        else:
+            raise HTTPException(422, "Modo inválido. Busca infinita exige sessão UCI persistente e comando stop.")
         t = time.monotonic()
         info = eng.analyse(b, limit)
         elapsed = round((time.monotonic()-t)*1000)
@@ -139,7 +169,7 @@ def analyze(p: Analysis):
         white = score.white() if score else None
         stm = score.pov(b.turn) if score else None
         nodes = info.get("nodes")
-        return {"schema":"wmk.analysis.v1","engine":eng.id,"fen":b.fen(),
+        return {"schema":"wmk.analysis.v1","engine":eng.id,"fen":b.fen(),"level":lv.model_dump(),
             "options":opts,"ponder_applied":False,"depth":info.get("depth"),"seldepth":info.get("seldepth"),
             "bestmove":pv[0].uci() if pv else None,"bestmove_san":b.san(pv[0]) if pv else None,
             "bestmove_source":"principal_variation","pv":[m.uci() for m in pv],"pv_san":b.variation_san(pv),
