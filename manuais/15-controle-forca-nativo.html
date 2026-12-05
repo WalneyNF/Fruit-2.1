@@ -1,0 +1,59 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manual 15 — Controle nativo de força | WMK Engine</title><link rel="stylesheet" href="estilo.css"></head><body><header><img src="../wmk_engine_logo.png" alt="WMK Engine"><div><small>WMK ENGINE ACADEMY</small><h1>Manual 15 — Controle nativo de força</h1><p>Elo · Skill Level · Personalidades</p></div></header><nav><a href="index.html">Academia</a><a href="13-forca-personalidades.html">Força e adversários</a><a href="14-book-factory.html">Livros Polyglot</a><a href="15-controle-forca-nativo.html">Controle nativo</a></nav><main>
+<h2>1. Estado atual da WMK Engine 1.0.0</h2>
+<p>A versão baseada em Fruit 2.1 não implementa <code>UCI_LimitStrength</code>, <code>UCI_Elo</code> nem <code>Skill Level</code>. O protocolo UCI permite anunciar opções próprias, mas declará-las não implementa o comportamento. Os parâmetros atuais de avaliação são multiplicadores de componentes da avaliação; não são controles de Elo.</p>
+<p>O comando <code>go depth</code> limita a profundidade e <code>go movetime</code> limita o tempo. Eles reduzem o esforço de busca, mas não fornecem uma correspondência estável com rating. O comando <code>go nodes</code> é interpretado parcialmente no parser atual, mas não limita efetivamente os nós na busca.</p>
+<h2>2. Arquitetura proposta</h2>
+<ol><li><b>Força máxima:</b> busca e escolha normais, sem enfraquecimento.</li><li><b>Busca de candidatos:</b> pesquisar vários movimentos legais na raiz e obter avaliações comparáveis, com profundidade e condições controladas.</li><li><b>Seletor de habilidade:</b> escolher entre candidatos usando uma política configurável de perda de avaliação, sem jamais selecionar lance ilegal.</li><li><b>Calibração:</b> confrontar versões/perfis com adversários de rating conhecido em partidas pareadas; estimar rating e intervalo de incerteza.</li><li><b>Persistência:</b> expor as opções UCI e guardar a personalidade em JSON.</li></ol>
+<h2>3. Opções UCI sugeridas</h2>
+<table><tr><th>Opção</th><th>Tipo proposto</th><th>Comportamento</th></tr>
+<tr><td>UCI_LimitStrength</td><td>check</td><td>Ativa o limitador somente no modo de partida.</td></tr>
+<tr><td>UCI_Elo</td><td>spin</td><td>Alvo de rating dentro de uma faixa validada após testes; não presumir faixa antes de calibrar.</td></tr>
+<tr><td>Skill Level</td><td>spin</td><td>Alternativa de dificuldade discreta, caso seja mais simples de calibrar.</td></tr>
+<tr><td>Strength Style</td><td>combo</td><td>Equilibrado, agressivo, posicional, defensivo ou aleatório controlado. Estilo não equivale a Elo.</td></tr>
+<tr><td>Strength Seed</td><td>spin</td><td>Semente para reproduzir decisões aleatórias nos testes.</td></tr>
+<tr><td>Strength Max Loss</td><td>spin</td><td>Limite experimental da perda de avaliação permitida ao escolher um candidato.</td></tr></table>
+<h2>4. Como escolher movimentos sem jogar aleatoriamente</h2>
+<p>Na posição da partida, gerar a lista de movimentos legais e pesquisar cada candidato em condições comparáveis. Ordenar os candidatos por avaliação na perspectiva do lado que joga. A política de habilidade escolhe um candidato dentro de uma janela de perda de avaliação. A distribuição deve depender do nível solicitado e usar uma semente reproduzível.</p>
+<p>Não basta selecionar o segundo lance da lista: ele pode ser quase tão bom quanto o primeiro ou ser um erro decisivo. Também não basta adicionar ruído à avaliação estática: isso não representa diretamente a força de jogo. O seletor deve considerar avaliações de busca, mate, limites inferior/superior, estabilidade e posições táticas.</p>
+<p>Para uma primeira implementação segura, preservar o melhor lance quando houver apenas um candidato confiável, em posições de mate forçado, xeque obrigatório ou quando a busca não tiver terminado. Nunca permitir movimento ilegal. O modo análise ignora a limitação e usa força máxima.</p>
+<h2>5. Calibrar Elo</h2>
+<ol><li>Definir um controle de tempo fixo e hardware de referência.</li><li>Selecionar adversários de rating conhecido ou uma pool de engines calibradas na mesma escala.</li><li>Jogar pares de partidas com cores invertidas e posições iniciais equivalentes.</li><li>Executar amostra suficiente; evitar concluir rating com poucas partidas.</li><li>Calcular rating relativo, desvio e intervalo de confiança; publicar tamanho da amostra e adversários.</li><li>Repetir após alterações no código, política de seleção, compilador ou parâmetros.</li></ol>
+<p>O rating medido depende da pool e do controle de tempo. Elo FIDE, rating online e rating de engine não são intercambiáveis. Até a calibração, exibir “nível experimental”, nunca um Elo garantido.</p>
+<h2>6. Slider no cadastro de personalidades</h2>
+<p>O slider envia <code>UCI_LimitStrength=true</code> e <code>UCI_Elo</code> somente quando o executável anuncia e implementa essas opções. Não simular o suporte na API nem aceitar valores arbitrários sem limites anunciados. Exibir também o rating medido, data da calibração, versão da engine e pool de referência.</p>
+<h2>7. Exemplo de personalidade futura</h2>
+<pre>{
+  "schema": "wmk.opponent.v2",
+  "name": "WMK Estrategista",
+  "strength": {
+    "limit_enabled": true,
+    "elo_target": 1500,
+    "elo_measured": null,
+    "calibration_status": "experimental",
+    "style": "positional",
+    "seed": 12345
+  },
+  "opening_book": {
+    "enabled": true,
+    "file": "posicional.bin"
+  },
+  "engine_options": {
+    "Hash": 64,
+    "Material": 100,
+    "Estrutura de Peoes": 130
+  }
+}</pre>
+<p>Este JSON é um esquema proposto para a futura aplicação. Não é compatível automaticamente com os perfis v1 e não ativa opções ausentes no executável.</p>
+<h2>8. Livros de abertura</h2>
+<p>Livros são um componente separado da força de busca. Fruit 2.1 usa arquivos Polyglot .bin por meio de <code>OwnBook</code> e <code>BookFile</code>. O livro é construído a partir de PGNs, com frequência/peso por posição e lance. Um livro de partidas de um jogador pode aproximar seu repertório de abertura, mas não reproduz seu estilo de meio-jogo.</p>
+<p>Use o Manual 14 para gerar, inspecionar e testar livros. Cada personalidade pode referenciar seu próprio arquivo .bin. Desative o livro para benchmarks de busca e mantenha o mesmo livro nos dois lados quando comparar força geral.</p>
+<h2>9. Plano de desenvolvimento e testes</h2>
+<table><tr><th>Etapa</th><th>Entrega e critério de aceitação</th></tr>
+<tr><td>A</td><td>Instrumentar avaliação de candidatos na raiz; testes de legalidade e consistência.</td></tr>
+<tr><td>B</td><td>Adicionar Skill Level experimental; verificar que níveis baixos não excedam sistematicamente o nível máximo nos torneios.</td></tr>
+<tr><td>C</td><td>Adicionar UCI_LimitStrength e UCI_Elo como interface somente após o seletor funcionar.</td></tr>
+<tr><td>D</td><td>Executar torneios de calibração e publicar rating com incerteza.</td></tr>
+<tr><td>E</td><td>Conectar slider do Opponent Studio, persistência JSON e API.</td></tr></table>
+<h2>10. Fontes</h2>
+<ul><li><a href="https://github.com/WalneyNF/WMK-Engine">WMK Engine — fontes e histórico do fork</a></li><li><a href="https://github.com/Warpten/Fruit-2.1">Fruit 2.1 — README original e opções</a></li><li><a href="https://github.com/peterosterlund2/droidfish">DroidFish — exemplo de integração de UCI_LimitStrength e UCI_Elo</a></li><li><a href="https://www.fruitchess.com/features.htm">Fruit — opções de estilo e capacidades</a></li></ul>
+</main><footer>Walney Moreira Klein · Base Fruit 2.1 de Fabien Letouzey · GPL-2.0-or-later</footer></body></html>
