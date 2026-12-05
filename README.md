@@ -27,7 +27,9 @@ A primeira edição pública experimental está disponível no GitHub Releases, 
 - Comunicação UCI, análise FEN, variantes, avaliação e melhor lance.
 - 20 opções UCI, com parâmetros de busca e avaliação traduzidos para português.
 - Livros de abertura Polyglot.
-- Laboratório HTTP/JSON em desenvolvimento, com FastAPI, interface web, painéis flutuantes, perfis e exportação de análises para a EVA.
+- Laboratório HTTP/JSON com FastAPI, interface web e painéis flutuantes.
+- Tela Levels Lab inspirada no Arena: tempo por lance, profundidade, relógio Blitz, nós, mate e limite experimental de força.
+- API JSON converte os níveis em limites UCI; manual 17 explica os campos, exemplos e limitações.
 - Academia com manuais HTML em português, exemplos e exercícios.
 
 ### Instalação e primeiros testes
@@ -36,7 +38,7 @@ A primeira edição pública experimental está disponível no GitHub Releases, 
 2. No Arena Chess GUI, cadastre o executável `wmk-engine.exe` como engine UCI.
 3. Para testar pelo PowerShell, abra a pasta do executável, execute `.\wmk-engine.exe` e digite `uci`. Aguarde `uciok`.
 4. Para o laboratório web, quando presente no pacote, execute `INSTALAR-API.bat` (Python 3.10+) e `INICIAR-API.bat`. Abra http://127.0.0.1:8788 e utilize o token exibido no terminal.
-5. Para estudar, abra `manuais/index.html` no navegador. O [Manual 09 da API](https://github.com/WalneyNF/WMK-Engine/blob/wmk/github-actions-build/manuais/09-api-web.html) está na branch de desenvolvimento.
+5. Para estudar, abra `manuais/index.html` no navegador. O [Manual 09 da API](https://github.com/WalneyNF/WMK-Engine/blob/wmk/github-actions-build/manuais/09-api-web.html), o [Manual 17 — Levels na aplicação](https://github.com/WalneyNF/WMK-Engine/blob/wmk/github-actions-build/manuais/17-levels-aplicacao.html) e a [tela Levels Lab](https://github.com/WalneyNF/WMK-Engine/blob/wmk/github-actions-build/api/web/levels.html) estão na branch de desenvolvimento.
 
 **Atenção:** esta é uma pré-release educacional, não uma versão de força comprovada por Elo. Os recursos mais recentes do laboratório podem variar conforme o pacote. O botão Code → Download ZIP baixa fontes, não o executável compilado.
 
