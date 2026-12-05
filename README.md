@@ -11,11 +11,40 @@
 
 Projeto de Walney Moreira Klein, derivado da Fruit 2.1 (2005), de Fabien Letouzey, sob GPL-2.0-or-later.
 
+## ♞ Download — WMK Engine 1.0.0
+
+[![WMK Engine 1.0.0](https://img.shields.io/badge/Windows%20x64-1.0.0-26734d)](https://github.com/WalneyNF/WMK-Engine/releases/tag/1.0.0)
+
+A primeira edição pública experimental está disponível no GitHub Releases, marcada como **pré-release**.
+
+- **[Baixar WMK-Engine-1.0.0-Windows-x64.zip (4,19 MB)](https://github.com/WalneyNF/WMK-Engine/releases/download/1.0.0/WMK-Engine-1.0.0-Windows-x64.zip)**
+- [Página da versão 1.0.0](https://github.com/WalneyNF/WMK-Engine/releases/tag/1.0.0)
+- [Todas as versões](https://github.com/WalneyNF/WMK-Engine/releases)
+
+### Recursos da linha 1.0
+
+- Núcleo C++ derivado da Fruit 2.1, modernizado para Windows x64.
+- Comunicação UCI, análise FEN, variantes, avaliação e melhor lance.
+- 20 opções UCI, com parâmetros de busca e avaliação traduzidos para português.
+- Livros de abertura Polyglot.
+- Laboratório HTTP/JSON em desenvolvimento, com FastAPI, interface web, painéis flutuantes, perfis e exportação de análises para a EVA.
+- Academia com manuais HTML em português, exemplos e exercícios.
+
+### Instalação e primeiros testes
+
+1. Baixe o ZIP compilado acima e extraia em uma pasta de sua escolha.
+2. No Arena Chess GUI, cadastre o executável `wmk-engine.exe` como engine UCI.
+3. Para testar pelo PowerShell, abra a pasta do executável, execute `.\wmk-engine.exe` e digite `uci`. Aguarde `uciok`.
+4. Para o laboratório web, quando presente no pacote, execute `INSTALAR-API.bat` (Python 3.10+) e `INICIAR-API.bat`. Abra http://127.0.0.1:8788 e utilize o token exibido no terminal.
+5. Para estudar, abra `manuais/index.html` no navegador. O [Manual 09 da API](https://github.com/WalneyNF/WMK-Engine/blob/wmk/github-actions-build/manuais/09-api-web.html) está na branch de desenvolvimento.
+
+**Atenção:** esta é uma pré-release educacional, não uma versão de força comprovada por Elo. Os recursos mais recentes do laboratório podem variar conforme o pacote. O botão Code → Download ZIP baixa fontes, não o executável compilado.
+
 ## O projeto
 Laboratório aberto de C++, algoritmos de busca, avaliação posicional, personalidades e integração com outras ferramentas de xadrez.
 
 ## Compilação e uso
-Acesse [GitHub Actions](https://github.com/WalneyNF/WMK-Engine/actions). A versão inicial modernizada foi compilada para Windows x64 e testada no Arena. A nova identificação WMK Engine 1.0.0 está em desenvolvimento na [branch de compilação](https://github.com/WalneyNF/WMK-Engine/tree/wmk/github-actions-build). Baixe somente artefatos de execuções aprovadas, extraia e cadastre o executável como UCI.
+Acesse [GitHub Actions](https://github.com/WalneyNF/WMK-Engine/actions). A versão inicial modernizada foi compilada para Windows x64 e testada no Arena. A nova identificação WMK Engine 1.0.0 está em desenvolvimento na [branch de compilação](https://github.com/WalneyNF/WMK-Engine/tree/wmk/github-actions-build). Para a versão pública, utilize o link de Releases acima. Os artefatos de execuções aprovadas em Actions são builds de desenvolvimento.
 
 ## Licença e créditos
 - Fruit 2.1: Copyright 2004–2005 Fabien Letouzey.
