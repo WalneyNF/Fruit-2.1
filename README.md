@@ -36,3 +36,6 @@ Acesse o [índice dos manuais](manuais/index.html) após clonar ou baixar o proj
 Documentação HTML em português, testes de regressão, personalidades JSON, avaliação explicável e integração com a EVA.
 
 A WMK Engine é um derivado da Fruit, não uma engine criada integralmente do zero.
+
+## Laboratório API (experimental)
+Execute `INSTALAR-API.bat` e `INICIAR-API.bat`. Consulte [Manual 09](manuais/09-api-web.html). Requer executável WMK compilado e Python 3.10+.
