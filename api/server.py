@@ -40,7 +40,7 @@ class Level(BaseModel):
 class Analysis(Position):
     depth: int = Field(default=8, ge=1, le=64)
     time_ms: int | None = Field(default=5000, ge=50, le=3600000)
-    level: Level = Field(default_factory=Level)
+    level: Level | None = None
     options: dict[str, StrictInt | StrictBool | StrictStr] = Field(default_factory=dict, max_length=24)
 
 def auth(request: Request):
@@ -149,7 +149,9 @@ def analyze(p: Analysis):
     with engine_of() as eng:
         opts = configure(eng,p.options)
         lv = p.level
-        if lv.mode == "depth":
+        if lv is None:
+            limit = chess.engine.Limit(depth=p.depth, time=(p.time_ms or 5000)/1000)
+        elif lv.mode == "depth":
             limit = chess.engine.Limit(depth=lv.depth)
         elif lv.mode == "time_per_move":
             limit = chess.engine.Limit(time=lv.time_ms/1000)
@@ -169,7 +171,7 @@ def analyze(p: Analysis):
         white = score.white() if score else None
         stm = score.pov(b.turn) if score else None
         nodes = info.get("nodes")
-        return {"schema":"wmk.analysis.v1","engine":eng.id,"fen":b.fen(),"level":lv.model_dump(),
+        return {"schema":"wmk.analysis.v1","engine":eng.id,"fen":b.fen(),"level":lv.model_dump() if lv else {"mode":"legacy_depth_and_time","depth":p.depth,"time_ms":p.time_ms},
             "options":opts,"ponder_applied":False,"depth":info.get("depth"),"seldepth":info.get("seldepth"),
             "bestmove":pv[0].uci() if pv else None,"bestmove_san":b.san(pv[0]) if pv else None,
             "bestmove_source":"principal_variation","pv":[m.uci() for m in pv],"pv_san":b.variation_san(pv),
