@@ -64,6 +64,7 @@ jobs:
           Remove-Item dist/src/*.o,dist/src/.depend,dist/src/wmk-engine.exe -ErrorAction SilentlyContinue
           Copy-Item readme.txt dist/README-ORIGINAL.txt
           Copy-Item README.md dist/
+          Copy-Item wmk_engine_logo.png,wmk_engine_logo_capa.png dist/
           Copy-Item manuais dist/manuais -Recurse
           @"
           WMK Engine 1.0.0 - derivada da Fruit 2.1
