@@ -39,3 +39,7 @@ A WMK Engine é um derivado da Fruit, não uma engine criada integralmente do ze
 
 ## Laboratório API (experimental)
 Execute `INSTALAR-API.bat` e `INICIAR-API.bat`. Consulte [Manual 09](manuais/09-api-web.html). Requer executável WMK compilado e Python 3.10+.
+
+## Download do executável Windows
+
+**Não use Code → Download ZIP para obter o executável.** Esse ZIP contém os fontes. Baixe o artefato de uma execução aprovada em [Actions](https://github.com/WalneyNF/WMK-Engine/actions), extraia também o ZIP interno e execute `wmk-engine.exe`. O executável legado da Fruit foi retirado da árvore atual; permanece no histórico Git para referência. O pacote oficial contém apenas `wmk-engine.exe`.

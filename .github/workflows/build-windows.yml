@@ -66,6 +66,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item src/wmk-engine.exe dist/
           Copy-Item book_small.bin dist/
+          if (Test-Path dist/fruit_21.exe) { throw 'Executavel legado proibido no pacote' }
           Copy-Item copying.txt dist/
           Copy-Item src dist/src -Recurse
           Remove-Item dist/src/*.o,dist/src/.depend,dist/src/wmk-engine.exe -ErrorAction SilentlyContinue
@@ -79,6 +80,8 @@ jobs:
           Copy-Item .github dist/.github -Recurse
           Remove-Item dist/src/book_small.bin -ErrorAction SilentlyContinue
           Get-ChildItem dist -Directory -Recurse -Filter __pycache__ | Remove-Item -Recurse -Force
+          $executables = @(Get-ChildItem dist -Recurse -File -Filter *.exe)
+          if ($executables.Count -ne 1 -or $executables[0].Name -ne 'wmk-engine.exe') { throw 'Pacote deve conter somente wmk-engine.exe' }
           @"
           WMK Engine 1.0.0 - derivada da Fruit 2.1
           Extensoes WMK: Walney Moreira Klein
