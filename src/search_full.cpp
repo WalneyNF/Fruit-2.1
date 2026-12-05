@@ -67,6 +67,8 @@ static const int HistoryDepth = 3;
 static const int HistoryMoveNb = 3;
 static /* const */ int HistoryValue = 9830; // 60%
 static const bool HistoryReSearch = true;
+static bool ExperimentalLMR = false;
+static int LMRMinDepth = 4, LMRMinMove = 4;
 
 // futility pruning
 
@@ -169,6 +171,9 @@ void search_full_init(list_t * list, board_t * board) {
 
    // history-pruning options
 
+   ExperimentalLMR = option_get_bool("Experimental LMR");
+   LMRMinDepth = option_get_int("LMR Min Depth");
+   LMRMinMove = option_get_int("LMR Min Move");
    UseHistory = option_get_bool("History Pruning");
    HistoryValue = (option_get_int("History Threshold") * 16384 + 50) / 100;
 
@@ -596,6 +601,18 @@ static int full_search(board_t * board, int alpha, int beta, int depth, int heig
          }
       }
 
+      // Experimental independent late-move reduction, never stack with legacy reduction.
+      int extra_reduction = 0;
+      if (ExperimentalLMR && !reduced && node_type != NodePV && !in_check &&
+          depth >= LMRMinDepth && played_nb >= LMRMinMove-1 &&
+          new_depth == depth-1 && move != trans_move &&
+          !move_is_tactical(move,board) && !move_is_check(move,board) &&
+          !move_is_dangerous(move,board)) {
+         extra_reduction = (depth >= 7 && played_nb >= 8) ? 2 : 1;
+         if (extra_reduction >= new_depth) extra_reduction = new_depth-1;
+         new_depth -= extra_reduction;
+      }
+
       // futility pruning
 
       if (UseFutility && depth == 1 && node_type != NodePV) {
@@ -638,6 +655,11 @@ static int full_search(board_t * board, int alpha, int beta, int depth, int heig
          if (value > alpha) { // && value < beta
             value = -full_search(board,-beta,-alpha,new_depth,height+1,new_pv,NodePV);
          }
+      }
+
+      if (extra_reduction && value > alpha) {
+         new_depth += extra_reduction;
+         value = -full_search(board,-beta,-alpha,new_depth,height+1,new_pv,NODE_OPP(node_type));
       }
 
       // history-pruning re-search

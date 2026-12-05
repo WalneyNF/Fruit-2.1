@@ -16,7 +16,7 @@ if not EXE.is_file() and not os.getenv("WMK_ENGINE"):
     EXE = ROOT / "src" / "wmk-engine.exe"
 TOKEN = os.getenv("WMK_TOKEN") or secrets.token_urlsafe(24)
 LOCK = threading.BoundedSemaphore(1)
-app = FastAPI(title="WMK Engine API", version="2.0.0", description="Ponte local HTTP/JSON para WMK Engine UCI.")
+app = FastAPI(title="WMK Engine API", version="2.1.0", description="Ponte local HTTP/JSON para WMK Engine UCI.")
 START = chess.STARTING_FEN
 
 class Position(BaseModel):
@@ -135,7 +135,7 @@ def logo():
 
 @app.get("/api/v1/health")
 def health():
-    return {"api":"2.0.0","engine_exists":EXE.is_file(),"local":True}
+    return {"api":"2.1.0","engine_exists":EXE.is_file(),"local":True}
 
 @app.get("/api/v1/options", dependencies=[Depends(auth)])
 def options():

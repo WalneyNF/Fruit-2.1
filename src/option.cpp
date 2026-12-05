@@ -40,6 +40,9 @@ static option_t Option[] = {
    { "Verification Search",    true, "Endgame",   "combo", "var Always var Endgame var Never", NULL },
    { "Verification Reduction", true, "5",         "spin",  "min 1 max 6", NULL },
 
+   { "Experimental LMR", true, "false", "check", "", NULL },
+   { "LMR Min Depth", true, "4", "spin", "min 3 max 12", NULL },
+   { "LMR Min Move", true, "4", "spin", "min 3 max 16", NULL },
    { "History Pruning",     true, "true", "check", "", NULL },
    { "History Threshold",   true, "60",   "spin",  "min 0 max 100", NULL },
 

@@ -258,6 +258,9 @@ void search() {
 
       SearchRoot->last_value = SearchBest->value;
 
+      // Proven mate in one: no further iteration can improve mate distance.
+      if (!SearchInput->infinite && option_get_int("MultiPV") <= 1 && SearchBest->flags == SearchExact && value_to_mate(SearchBest->value) == 1) break;
+
       // stop search?
 
       if (SearchInput->depth_is_limited

@@ -32,7 +32,7 @@ def main():
                 print(line,flush=True)
                 if re.match(pattern,line): return line
         try:
-            send("uci"); expect(r"^id name WMK Engine 2\.0\.0$"); expect(r"^id author Fabien Letouzey / Walney Moreira Klein$"); expect(r"^option name Atividade das Pecas "); expect(r"^uciok$")
+            send("uci"); expect(r"^id name WMK Engine 2\.1\.0$"); expect(r"^id author Fabien Letouzey / Walney Moreira Klein$"); expect(r"^option name Atividade das Pecas "); expect(r"^uciok$")
             send("setoption name Atividade das Pecas value 120")
             send("setoption name Piece Activity value 100")
             send("setoption name OwnBook value false")
@@ -52,6 +52,9 @@ def main():
             send("go infinite")
             expect(r"^info ")
             send("stop")
+            expect(r"^bestmove [a-h][1-8][a-h][1-8]")
+            send("setoption name Experimental LMR value true")
+            send("position startpos"); send("go depth 5")
             expect(r"^bestmove [a-h][1-8][a-h][1-8]")
             send("setoption name MultiPV value 3")
             send("position startpos"); send("go depth 2")

@@ -1,3 +1,7 @@
+# WMK Engine 2.1.0 — experimental
+
+Branch de pesquisa preservando 2.0.0. LMR seletiva opcional (desligada por padrão), re-busca em profundidade integral quando supera alpha, saída antecipada em mate em 1 exato. Não há ganho Elo comprovado. [Manual](manuais/19-busca-experimental.html).
+
 # WMK Engine 2.0.0 — candidata a release
 
 Engine UCI derivada da Fruit 2.1 (Fabien Letouzey), extensões de Walney Moreira Klein. GPL conforme copying.txt.

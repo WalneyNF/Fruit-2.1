@@ -1,0 +1,8 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>WMK 2.1</title><link rel="stylesheet" href="estilo.css"><h1>WMK 2.1 — busca experimental</h1><p>Walney Moreira Klein; Fruit 2.1: Fabien Letouzey. GPL conforme copying.txt.</p><p>LMR é uma redução seletiva de profundidade para lances tardios. A implementação independente preserva as reduções legadas e não acumula as duas. Exclui PV, xeques, capturas, lances perigosos e lance da TT. Se a busca reduzida superar alpha, pesquisa novamente com profundidade integral.</p><pre>uci
+setoption name OwnBook value false
+setoption name Experimental LMR value true
+setoption name LMR Min Depth value 4
+setoption name LMR Min Move value 4
+isready
+position startpos
+go depth 6</pre><p>Desligado por padrão. Compare contra 2.0.0 com cores alternadas e mesmos limites. Não confunda velocidade com força. Mate em um exato encerra a busca finita em PV única.</p><p>Correction History, NNUE, WASM e aspiration ainda pendentes. Consulte os testes CI antes de instalar.</p><p><a href="index.html">Índice</a></p></html>
