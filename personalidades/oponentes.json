@@ -1,0 +1,98 @@
+{
+  "schema": "wmk.opponents.v1",
+  "note": "Niveis experimentais, sem Elo calibrado. Campos depth/time_ms devem ser enviados na requisicao HTTP, nao em setoption.",
+  "profiles": [
+    {
+      "id": "iniciante",
+      "name": "Aprendiz",
+      "elo_target": null,
+      "elo_measured": null,
+      "depth": 2,
+      "time_ms": 300,
+      "options": {
+        "Hash": 64,
+        "OwnBook": false,
+        "Material": 100
+      }
+    },
+    {
+      "id": "casual",
+      "name": "Casual",
+      "elo_target": null,
+      "elo_measured": null,
+      "depth": 4,
+      "time_ms": 700,
+      "options": {
+        "Hash": 64,
+        "OwnBook": false,
+        "Material": 100
+      }
+    },
+    {
+      "id": "clube",
+      "name": "Clube",
+      "elo_target": null,
+      "elo_measured": null,
+      "depth": 6,
+      "time_ms": 1500,
+      "options": {
+        "Hash": 64,
+        "OwnBook": false,
+        "Material": 100
+      }
+    },
+    {
+      "id": "avancado",
+      "name": "Avançado",
+      "elo_target": null,
+      "elo_measured": null,
+      "depth": 10,
+      "time_ms": 5000,
+      "options": {
+        "Hash": 64,
+        "OwnBook": false,
+        "Material": 100
+      }
+    },
+    {
+      "id": "ativo",
+      "name": "Atacante experimental",
+      "elo_target": null,
+      "elo_measured": null,
+      "depth": 8,
+      "time_ms": 3000,
+      "options": {
+        "Hash": 64,
+        "OwnBook": false,
+        "Atividade das Pecas": 130,
+        "Seguranca do Rei": 120
+      }
+    },
+    {
+      "id": "posicional",
+      "name": "Posicional experimental",
+      "elo_target": null,
+      "elo_measured": null,
+      "depth": 8,
+      "time_ms": 3000,
+      "options": {
+        "Hash": 64,
+        "OwnBook": false,
+        "Estrutura de Peoes": 140
+      }
+    },
+    {
+      "id": "finalista",
+      "name": "Finalista experimental",
+      "elo_target": null,
+      "elo_measured": null,
+      "depth": 8,
+      "time_ms": 3000,
+      "options": {
+        "Hash": 64,
+        "OwnBook": false,
+        "Peoes Passados": 150
+      }
+    }
+  ]
+}

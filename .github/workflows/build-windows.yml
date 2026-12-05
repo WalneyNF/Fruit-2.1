@@ -59,6 +59,7 @@ jobs:
           python -m pip install -r api/requirements.txt httpx
           Copy-Item book_small.bin src/
           python testes/testar_api.py
+          python testes/testar_book_factory.py
 
       - name: Organizar pacote
         shell: pwsh
@@ -75,6 +76,8 @@ jobs:
           Copy-Item wmk_engine_logo.png,wmk_engine_logo_capa.png dist/
           Copy-Item manuais dist/manuais -Recurse
           Copy-Item api dist/api -Recurse
+          Copy-Item ferramentas dist/ferramentas -Recurse
+          Copy-Item personalidades dist/personalidades -Recurse
           Copy-Item INSTALAR-API.bat,INICIAR-API.bat dist/
           Copy-Item testes dist/testes -Recurse
           Copy-Item .github dist/.github -Recurse
