@@ -36,3 +36,7 @@ Acesse o [índice dos manuais](manuais/index.html) após clonar ou baixar o proj
 Documentação HTML em português, testes de regressão, personalidades JSON, avaliação explicável e integração com a EVA.
 
 A WMK Engine é um derivado da Fruit, não uma engine criada integralmente do zero.
+
+## Download Windows
+
+O ZIP de código-fonte não contém a engine compilada. Baixe o pacote de uma execução aprovada em [GitHub Actions](https://github.com/WalneyNF/WMK-Engine/actions). Extraia também o ZIP interno. O executável correto é `wmk-engine.exe`. Os binários legados da Fruit permanecem apenas no histórico Git.
