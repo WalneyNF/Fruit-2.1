@@ -252,6 +252,7 @@ static int full_root(list_t * list, board_t * board, int alpha, int beta, int de
 
    SearchCurrent->node_nb++;
    SearchInfo->check_nb--;
+   if (SearchInput->nodes_is_limited && SearchCurrent->node_nb >= SearchInput->nodes_limit) search_check();
 
    for (i = 0; i < LIST_SIZE(list); i++) list->value[i] = ValueNone;
 
@@ -381,7 +382,7 @@ static int full_search(board_t * board, int alpha, int beta, int depth, int heig
 
    if (height > SearchCurrent->max_depth) SearchCurrent->max_depth = height;
 
-   if (SearchInfo->check_nb <= 0) {
+   if (SearchInfo->check_nb <= 0 || (SearchInput->nodes_is_limited && SearchCurrent->node_nb >= SearchInput->nodes_limit)) {
       SearchInfo->check_nb += SearchInfo->check_inc;
       search_check();
    }
@@ -733,7 +734,7 @@ static int full_no_null(board_t * board, int alpha, int beta, int depth, int hei
 
    if (height > SearchCurrent->max_depth) SearchCurrent->max_depth = height;
 
-   if (SearchInfo->check_nb <= 0) {
+   if (SearchInfo->check_nb <= 0 || (SearchInput->nodes_is_limited && SearchCurrent->node_nb >= SearchInput->nodes_limit)) {
       SearchInfo->check_nb += SearchInfo->check_inc;
       search_check();
    }
@@ -813,7 +814,7 @@ static int full_quiescence(board_t * board, int alpha, int beta, int depth, int 
 
    if (height > SearchCurrent->max_depth) SearchCurrent->max_depth = height;
 
-   if (SearchInfo->check_nb <= 0) {
+   if (SearchInfo->check_nb <= 0 || (SearchInput->nodes_is_limited && SearchCurrent->node_nb >= SearchInput->nodes_limit)) {
       SearchInfo->check_nb += SearchInfo->check_inc;
       search_check();
    }

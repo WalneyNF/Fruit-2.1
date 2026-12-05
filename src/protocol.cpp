@@ -27,7 +27,7 @@
 
 // constants
 
-#define VERSION "1.0.0"
+#define VERSION "1.1.0"
 
 static const double NormalRatio = 1.0;
 static const double PonderRatio = 1.25;
@@ -361,6 +361,11 @@ static void parse_go(char string[]) {
       SearchInput->depth_limit = mate * 2 - 1; // HACK: move -> ply
    }
 
+   if (nodes > 0) {
+      SearchInput->nodes_is_limited = true;
+      SearchInput->nodes_limit = nodes;
+   }
+
    // time limit
 
    if (COLOUR_IS_WHITE(SearchInput->board->turn)) {
@@ -402,6 +407,23 @@ static void parse_go(char string[]) {
       SearchInput->time_limit_2 = alloc;
    }
 
+   // Experimental native strength: deterministic depth cap, not a measured rating.
+   // Explicit analysis (infinite/mate) remains unrestricted.
+   if (option_get_bool("UCI_LimitStrength") && !infinite && mate < 0) {
+      int elo = option_get_int("UCI_Elo");
+      if (elo < 800) elo = 800;
+      if (elo > 2400) elo = 2400;
+      const int cap = 1 + (elo - 800) / 160;
+      if (!SearchInput->depth_is_limited || SearchInput->depth_limit > cap) {
+         SearchInput->depth_is_limited = true;
+         SearchInput->depth_limit = cap;
+      }
+      send("info string WMK experimental strength target %d depth cap %d (not calibrated)",elo,cap);
+   }
+   if (SearchInput->time_is_limited && SearchInput->time_limit_2 <= 2.0) {
+      SearchInfo->check_inc = 256;
+      SearchInfo->check_nb = 256;
+   }
    if (infinite || ponder) SearchInput->infinite = true;
 
    // search
@@ -554,6 +576,7 @@ static void send_best_move() {
    move = SearchBest->move;
    pv = SearchBest->pv;
 
+   if (move == MoveNone) { send("bestmove 0000"); return; }
    move_to_string(move,move_string,256);
 
    if (pv[0] == move && move_is_ok(pv[1])) {

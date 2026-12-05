@@ -87,6 +87,8 @@ void search_clear() {
    SearchInput->infinite = false;
    SearchInput->depth_is_limited = false;
    SearchInput->depth_limit = 0;
+   SearchInput->nodes_is_limited = false;
+   SearchInput->nodes_limit = 0;
    SearchInput->time_is_limited = false;
    SearchInput->time_limit_1 = 0.0;
    SearchInput->time_limit_2 = 0.0;
@@ -104,6 +106,7 @@ void search_clear() {
    SearchBest->move = MoveNone;
    SearchBest->value = 0;
    SearchBest->flags = SearchUnknown;
+   SearchBest->depth = 0;
    PV_CLEAR(SearchBest->pv);
 
    // SearchRoot
@@ -164,10 +167,18 @@ void search() {
 
    gen_legal_moves(SearchInput->list,SearchInput->board);
 
-   if (LIST_SIZE(SearchInput->list) <= 1) {
+   if (LIST_SIZE(SearchInput->list) == 0) return;
+
+   if (LIST_SIZE(SearchInput->list) == 1 && (!SearchInput->depth_is_limited || SearchInput->depth_limit > 4)) {
       SearchInput->depth_is_limited = true;
       SearchInput->depth_limit = 4; // was 1
    }
+
+   // Preserve a legal fallback even if a very small node limit interrupts depth 1.
+   SearchBest->move = LIST_MOVE(SearchInput->list,0);
+   SearchBest->pv[0] = SearchBest->move;
+   SearchBest->pv[1] = MoveNone;
+   SearchInfo->can_stop = true;
 
    // SearchInfo
 
@@ -385,7 +396,7 @@ void search_update_current() {
 
    node_nb = SearchCurrent->node_nb;
    time = (UseCpuTime) ? my_timer_elapsed_cpu(timer) : my_timer_elapsed_real(timer);
-   speed = (time >= 1.0) ? double(node_nb) / time : 0.0;
+   speed = (time > 0.0) ? double(node_nb) / time : 0.0;
    cpu = my_timer_cpu_usage(timer);
 
    SearchCurrent->time = time;
@@ -400,6 +411,10 @@ void search_check() {
    search_send_stat();
 
    if (UseEvent) event();
+
+   if (SearchInput->nodes_is_limited && SearchCurrent->node_nb >= SearchInput->nodes_limit) {
+      SearchRoot->flag = true;
+   }
 
    if (SearchInput->depth_is_limited
     && SearchRoot->depth > SearchInput->depth_limit) {

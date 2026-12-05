@@ -22,7 +22,7 @@ class TestAPI(unittest.TestCase):
         r=self.client.get("/api/v1/options",headers=self.headers)
         self.assertEqual(r.status_code,200,r.text)
         opts=r.json()["options"]
-        self.assertEqual(len(opts),20)
+        self.assertEqual(len(opts),22)
         # One real short analysis per option, including each combo choice.
         for o in opts:
             n=o["name"]

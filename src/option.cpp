@@ -27,6 +27,8 @@ static option_t Option[] = {
    { "Hash", true, "16", "spin", "min 4 max 1024", NULL },
 
    { "Ponder", true, "false", "check", "", NULL },
+   { "UCI_LimitStrength", true, "false", "check", "", NULL },
+   { "UCI_Elo", true, "1600", "spin", "min 800 max 2400", NULL },
 
    { "OwnBook",  true, "true",           "check",  "", NULL },
    { "BookFile", true, "book_small.bin", "string", "", NULL },

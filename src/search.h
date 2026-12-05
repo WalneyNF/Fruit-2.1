@@ -34,6 +34,8 @@ struct search_input_t {
    bool infinite;
    bool depth_is_limited;
    int depth_limit;
+   bool nodes_is_limited;
+   sint64 nodes_limit;
    bool time_is_limited;
    double time_limit_1;
    double time_limit_2;

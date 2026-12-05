@@ -32,7 +32,7 @@ def main():
                 print(line,flush=True)
                 if re.match(pattern,line): return line
         try:
-            send("uci"); expect(r"^id name WMK Engine 1\.0\.0$"); expect(r"^id author Fabien Letouzey / Walney Moreira Klein$"); expect(r"^option name Atividade das Pecas "); expect(r"^uciok$")
+            send("uci"); expect(r"^id name WMK Engine 1\.1\.0$"); expect(r"^id author Fabien Letouzey / Walney Moreira Klein$"); expect(r"^option name Atividade das Pecas "); expect(r"^uciok$")
             send("setoption name Atividade das Pecas value 120")
             send("setoption name Piece Activity value 100")
             send("setoption name OwnBook value false")
@@ -40,6 +40,14 @@ def main():
             send("position startpos")
             send("go depth 3")
             expect(r"^bestmove [a-h][1-8][a-h][1-8]")
+            send("position startpos"); send("go nodes 1000")
+            expect(r"^bestmove [a-h][1-8][a-h][1-8]")
+            send("setoption name UCI_LimitStrength value true")
+            send("setoption name UCI_Elo value 800")
+            send("position startpos"); send("go depth 10")
+            expect(r"^info string WMK experimental strength target 800 depth cap 1")
+            expect(r"^bestmove [a-h][1-8][a-h][1-8]")
+            send("setoption name UCI_LimitStrength value false")
             send("position startpos moves e2e4 e7e5")
             send("go infinite")
             expect(r"^info ")
